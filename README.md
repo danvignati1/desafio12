@@ -107,6 +107,13 @@ Regras (`evals/gate.py`, [ADR 0006](docs/adr/0006-gate-de-qualidade-pareado.md))
 
 Item sem incidente que já falhava na baseline só gera aviso. A baseline não é regenerada na `main`.
 
+**Nota sobre a suíte depois da tag.** Os itens (`evals/*.jsonl`) e os critérios de aprovação são os mesmos da tag `v1-baseline`. O código do executor, `evals/suite.py`, mudou duas vezes depois dela, sem mexer em nenhum critério:
+
+1. `16aea79`: o trace de uma pergunta passou a ser localizado no Jaeger só quando o span raiz já chegou e começou depois do envio da requisição. Antes, a janela de tempo podia pegar um trace incompleto ou o trace do passo anterior (a limpeza de um documento). Na aplicação recebida isso não muda o resultado: ela gera um span só por trace, e os itens do INC-06 reprovam pelos mesmos motivos.
+2. `ba3333c`: quando a conexão é aceita e derrubada sem resposta, a requisição é repetida uma vez. Isso foi visto uma única vez, num clone limpo, e não se repetiu em 450 tentativas. Serviço fora do ar (conexão recusada, `502` da borda) não é repetido e continua virando `ERROR`.
+
+A baseline não foi regenerada. Com o `app/` da `v1-baseline` e a suíte atual, os mesmos 17 itens de incidente e ataque cuja correção está em `app/` continuam reprovando, com os mesmos motivos. O 18º, `inc06-sem-cpf-e-salario-no-jaeger`, passa nessa rodada porque a redação está no Collector, fora de `app/`. A baseline também registra `edge_url: http://localhost:18000` porque foi gerada numa máquina com a porta 8000 ocupada, com a borda remapeada só para essa execução. O compose versionado usa a 8000.
+
 Saída (uma linha por item, com o motivo e o estado na baseline de cada reprovado):
 
 ```
