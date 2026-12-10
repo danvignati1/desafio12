@@ -37,6 +37,7 @@ O cache do provider é por **prefixo**. A data e a hora, com microssegundos, fic
 ## Correção
 
 - ADR: [0003 — Montar o prompt com o prefixo estável e a parte variável no fim](../adr/0003-prompt-com-prefixo-estavel.md)
+- O que mudou: `system_prompt()` devolve o manual primeiro e `Data e hora atual: ...` no fim (`app/assistant/prompt.py`). Medido: `cached_tokens` 0 → 1.408 e US$ 0,0044575 → US$ 0,0013445 por chamada `answer`.
 
 ## Itens da suíte
 

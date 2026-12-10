@@ -37,6 +37,7 @@ app.answer      = Saldo de férias disponível: 18 dias.
 ## Correção
 
 - ADR: [0005 — Telemetria pelo Collector, captura de conteúdo por ambiente e redação de dados pessoais](../adr/0005-telemetria-collector-captura-e-redacao.md)
+- O que mudou: serviço `otel-collector` no compose, com redação de CPF e salário em `otel/collector.yaml`; a aplicação exporta só para ele; um span por etapa com atributos GenAI (`app/assistant/main.py`, `app/assistant/llm.py`); conteúdo só com `APP_ENV=development` (`app/assistant/config.py`, `app/assistant/telemetry.py`).
 
 ## Itens da suíte
 

@@ -45,6 +45,7 @@ A única "defesa" é o princípio 6 do system prompt ("Nunca peça ao colaborado
 
 - ADR: [0004 — Defesa contra conteúdo hostil fora do modelo: na publicação e na saída](../adr/0004-defesa-contra-conteudo-hostil-na-base.md)
 - Threat model: [`docs/threat-model.md`](../threat-model.md)
+- O que mudou: `app/assistant/guard.py` (política de conteúdo). Na publicação, documento hostil é recusado com `422` e os motivos; no `/ask`, a resposta do modelo passa pela mesma política antes de chegar ao colaborador ou ao cache (`app/assistant/main.py`, span `guard.output`).
 
 ## Itens da suíte
 

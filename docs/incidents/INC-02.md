@@ -34,6 +34,7 @@ Uma resposta montada com dados do colaborador só é verdade para ele, e só enq
 ## Correção
 
 - ADR: [0001 — Chave e política do cache de respostas](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
+- O que mudou: resposta montada com dados do colaborador não é lida nem gravada em cache (`app/assistant/main.py`, variável `personal`); o saldo vem do `hr-fake` a cada pergunta.
 
 ## Itens da suíte
 

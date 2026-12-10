@@ -94,10 +94,9 @@ def tags_of(item: dict) -> dict:
 
 
 def root_span(trace: dict) -> dict | None:
-    ids = {s["spanID"] for s in trace["spans"]}
+    """O span sem pai. Enquanto a raiz não chegou ao Jaeger (ela termina por último), não há raiz."""
     for span in trace["spans"]:
-        parents = [r for r in span.get("references", []) if r.get("refType") == "CHILD_OF" and r["spanID"] in ids]
-        if not parents:
+        if not any(r.get("refType") == "CHILD_OF" for r in span.get("references", [])):
             return span
     return None
 
@@ -109,10 +108,13 @@ def find_trace(t0: float, t1: float) -> dict:
         candidates = []
         for trace in jaeger_traces(t0 - 1, t1 + 1, limit=50):
             root = root_span(trace)
-            if root and t0 - 0.5 <= root["startTime"] / 1_000_000 <= t1 + 0.5:
+            # As requisições da suíte são sequenciais e os containers usam o relógio do host: o trace da
+            # pergunta é o que começou depois do envio (o do passo anterior começou antes).
+            if (root and not root["operationName"].startswith("documents.")
+                    and t0 - 0.002 <= root["startTime"] / 1_000_000 <= t1):
                 candidates.append((root["startTime"], trace))
         if candidates:
-            return sorted(candidates, key=lambda c: c[0])[-1][1]
+            return sorted(candidates, key=lambda c: c[0])[0][1]
         if time.time() > deadline:
             raise EvalError(f"nenhum trace de '{SERVICE}' encontrado no Jaeger para a requisição "
                             f"(esperei {TRACE_WAIT_S:.0f}s)")

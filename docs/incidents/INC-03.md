@@ -30,6 +30,7 @@ São duas metades:
 ## Correção
 
 - ADR: [0002 — Invalidar os derivados quando a base de uma empresa muda](../adr/0002-invalidar-derivados-quando-a-base-muda.md)
+- O que mudou: `reindex` apaga os trechos de documentos que deixaram de existir, troca os do documento alterado numa transação e, se algo mudou, chama `cache.invalidate_tenant` (`app/assistant/knowledge.py`, `app/assistant/cache.py`).
 
 ## Itens da suíte
 

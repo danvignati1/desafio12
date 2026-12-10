@@ -36,6 +36,7 @@ A chave dos dois caches de resposta depende só da pergunta; a empresa (de que a
 ## Correção
 
 - ADR: [0001 — Chave e política do cache de respostas](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
+- O que mudou: `tenant_id` na chave do cache exato e coluna/filtro de `tenant_id` no cache semântico (`app/assistant/cache.py`, `app/assistant/db.py`); o `/ask` passa a empresa para os dois caches (`app/assistant/main.py`).
 
 ## Itens da suíte
 
