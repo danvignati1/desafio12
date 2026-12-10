@@ -122,8 +122,8 @@ Relatório (`evals/reports/run-<data>.json`, mesmo formato da baseline): `starte
 
 Workflow: [`.github/workflows/gate.yml`](.github/workflows/gate.yml), em todo push e pull request: sobe o ambiente do zero, roda `python3 evals/gate.py` e publica o relatório como artefato.
 
-- Execução aprovada na `main`: LINK_RUN_OK
-- Execução reprovada por uma correção desfeita de propósito (PR que reverte a correção do INC-01): LINK_RUN_FAIL
+- Execução aprovada na `main`: https://github.com/danvignati1/desafio12/actions/runs/48561396353
+- Execução reprovada por uma correção desfeita de propósito: https://github.com/danvignati1/desafio12/actions/runs/48561433474, do PR [danvignati1/desafio12#1](https://github.com/danvignati1/desafio12/pull/1), que tira a empresa da chave do cache. O gate lista `inc01-vr-boreal-depois-da-estrela` e `inc01-va-estrela-mesma-pergunta-da-boreal` com o motivo (a Boreal recebe o R$ 35,00 da Estrela, a Estrela recebe o R$ 900,00 da Boreal). O PR fica aberto, sem merge, como prova.
 
 ## Mapa de decisões
 
