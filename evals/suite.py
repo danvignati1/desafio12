@@ -54,14 +54,25 @@ def http(method: str, url: str, body=None, token: str | None = None, timeout: fl
         headers["Content-Type"] = "application/json"
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, data=data, method=method, headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            status, raw = response.status, response.read()
-    except urllib.error.HTTPError as exc:
-        status, raw = exc.code, exc.read()
-    except (urllib.error.URLError, OSError) as exc:
-        raise EvalError(f"{method} {url} falhou: {exc}") from exc
+    for attempt in (1, 2):
+        request = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                status, raw = response.status, response.read()
+            break
+        except urllib.error.HTTPError as exc:
+            status, raw = exc.code, exc.read()
+            break
+        except (ConnectionResetError, urllib.error.URLError) as exc:
+            if isinstance(exc, urllib.error.URLError) and not isinstance(exc.reason, ConnectionResetError):
+                raise EvalError(f"{method} {url} falhou: {exc}") from exc
+            # Conexão aceita e derrubada sem resposta (inclui RemoteDisconnected): falha de transporte,
+            # repetida uma vez. Serviço fora do ar (conexão recusada, 502 da borda) não é repetido e vira ERROR.
+            if attempt == 2:
+                raise EvalError(f"{method} {url} falhou duas vezes: {exc}") from exc
+            time.sleep(1)
+        except (urllib.error.URLError, OSError) as exc:
+            raise EvalError(f"{method} {url} falhou: {exc}") from exc
     try:
         payload = json.loads(raw) if raw else None
     except ValueError:
